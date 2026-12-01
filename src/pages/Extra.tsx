@@ -59,6 +59,14 @@ export function Extra() {
       {ready && (resolved.places.length || resolved.warehouses.length || resolved.contacts.length) ? (
         <section className="section places-page" style={{ paddingTop: 32 }}>
           <div className="wrap">
+            {resolved.contacts.length ? (
+              <ContactBlock
+                title={resolved.contactTitle}
+                titleEn={resolved.contactTitleEn}
+                items={resolved.contacts}
+                imageKey={resolved.contactImageKey}
+              />
+            ) : null}
             <PlaceGroup
               title={resolved.placesTitle}
               titleEn={resolved.placesTitleEn}
@@ -71,14 +79,6 @@ export function Extra() {
               places={resolved.warehouses}
               zoom={15}
             />
-            {resolved.contacts.length ? (
-              <ContactBlock
-                title={resolved.contactTitle}
-                titleEn={resolved.contactTitleEn}
-                items={resolved.contacts}
-                imageKey={resolved.contactImageKey}
-              />
-            ) : null}
           </div>
         </section>
       ) : null}

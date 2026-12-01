@@ -18,6 +18,11 @@ export function Footer() {
           <a href={contact.icpHref} target="_blank" rel="noreferrer">
             {contact.icp}
           </a>
+          {contact.police ? (
+            <a href={contact.policeHref || 'https://www.beian.gov.cn/'} target="_blank" rel="noreferrer">
+              {contact.police}
+            </a>
+          ) : null}
           {legalTabs.map((item) => (
             <NavLink key={item.path} to={item.path} end={item.path === '/legal'}>
               {item.title}

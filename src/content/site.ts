@@ -64,6 +64,8 @@ export const contact = {
   siteHref: 'https://hangechain.com',
   icp: '湘ICP备13002354号-9',
   icpHref: 'https://beian.miit.gov.cn/',
+  police: '湘公网安备43010502002240号',
+  policeHref: 'https://www.beian.gov.cn/portal/registerSystemInfo?recordcode=43010502002240',
 }
 
 export const brands: Brand[] = [

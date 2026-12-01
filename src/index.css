@@ -1266,10 +1266,19 @@ p {
   object-fit: contain;
 }
 
+.brand-panel .brand-reveal:has(.is-emblem) {
+  grid-template-rows: 52px auto;
+}
+
+.brand-logo.is-emblem {
+  height: 52px;
+}
+
 .brand-logo.is-emblem img {
   width: auto;
-  height: 82px;
-  max-width: none;
+  max-width: 100%;
+  height: 52px;
+  object-fit: contain;
 }
 
 .brand-logo.is-lockup {
@@ -2112,7 +2121,8 @@ p {
 }
 
 .places-page .place-group + .place-group,
-.places-page .place-group + .contact-block {
+.places-page .place-group + .contact-block,
+.places-page .contact-block + .place-group {
   margin-top: 64px;
   padding-top: 56px;
   border-top: 1px solid var(--line);

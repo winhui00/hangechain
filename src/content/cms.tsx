@@ -1,4 +1,5 @@
 import { contactFromCoop, isCoopPage } from '../lib/places'
+import type { GeoState } from '../lib/geo-schema'
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import {
   legalPrivacy as bundledPrivacy,
@@ -119,6 +120,12 @@ export type CmsImage = {
 }
 
 export type CmsSnapshot = {
+  site?: {
+    id?: string
+    name?: string
+    nameEn?: string
+    domain?: string
+  }
   content?: {
     copy?: Partial<typeof bundledCopy>
     brands?: Brand[]
@@ -135,7 +142,7 @@ export type CmsSnapshot = {
   }
   images?: Record<string, CmsImage>
   seo?: Record<string, string>
-  geo?: Record<string, string>
+  geo?: GeoState
 }
 
 const CmsContext = createContext<{ snapshot: CmsSnapshot | null; ready: boolean }>({

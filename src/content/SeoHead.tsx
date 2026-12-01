@@ -1,10 +1,15 @@
 import { useEffect } from 'react'
+import { useLocation } from 'react-router-dom'
+import { buildJsonLd, buildMetaTags, placesBoundTo } from '../lib/geo-schema'
 import { useCms } from './cms'
 
 function upsertMeta(attr: 'name' | 'property', key: string, value?: string) {
-  if (!value) return
   const selector = `meta[${attr}="${key}"]`
   let el = document.head.querySelector(selector) as HTMLMetaElement | null
+  if (!value) {
+    el?.remove()
+    return
+  }
   if (!el) {
     el = document.createElement('meta')
     el.setAttribute(attr, key)
@@ -42,33 +47,34 @@ function upsertJsonLd(id: string, data: unknown) {
 
 export function SeoHead() {
   const { snapshot } = useCms()
+  const location = useLocation()
 
   useEffect(() => {
     if (!snapshot) return
     const seo = snapshot.seo || {}
     const geo = snapshot.geo || {}
     const images = snapshot.images || {}
+    const pathname = location.pathname || '/'
+    const origin = window.location.origin
+    const bound = placesBoundTo(geo, pathname)
+    const pageUrl =
+      pathname !== '/' && bound.length
+        ? `${origin}${pathname}`
+        : seo.canonical || `${origin}/`
 
-    upsertMeta('name', 'description', seo.description)
-    upsertMeta('name', 'keywords', seo.keywords)
-    upsertMeta('name', 'robots', seo.robots)
-    upsertMeta('name', 'geo.region', [geo.country, geo.region].filter(Boolean).join('-'))
-    upsertMeta('name', 'geo.placename', geo.city)
-    upsertMeta('name', 'geo.position', geo.lat && geo.lng ? `${geo.lat};${geo.lng}` : '')
-    upsertMeta('name', 'ICBM', geo.lat && geo.lng ? `${geo.lat}, ${geo.lng}` : '')
-    upsertMeta('property', 'og:title', seo.ogTitle || seo.title)
-    upsertMeta('property', 'og:description', seo.ogDescription || seo.description)
-    upsertMeta('property', 'og:url', seo.canonical)
+    for (const row of buildMetaTags(snapshot, { pathname, pageUrl })) {
+      upsertMeta(row.attr, row.key, row.content)
+    }
     const ogImage = images[seo.ogImageKey || 'og']?.url
     if (ogImage) upsertMeta('property', 'og:image', ogImage)
-    upsertLink('canonical', seo.canonical)
+    upsertLink('canonical', pageUrl)
 
     const langs = String(geo.hreflang || '')
       .split(/[,，]/)
       .map((s) => s.trim())
       .filter(Boolean)
     for (const lang of langs) {
-      upsertLink('alternate', seo.canonical || window.location.origin + '/', { hreflang: lang })
+      upsertLink('alternate', pageUrl, { hreflang: lang })
     }
 
     const icon = images.favicon?.url
@@ -77,32 +83,7 @@ export function SeoHead() {
       if (link) link.href = icon
     }
 
-    const sameAs = String(geo.sameAs || '')
-      .split(/\n/)
-      .map((s) => s.trim())
-      .filter(Boolean)
-
-    upsertJsonLd('cms-geo-jsonld', {
-      '@context': 'https://schema.org',
-      '@type': 'Organization',
-      name: geo.aiEntity || seo.title,
-      description: geo.aiSummary || seo.description,
-      url: seo.canonical || undefined,
-      sameAs: sameAs.length ? sameAs : undefined,
-      areaServed: geo.serviceArea || undefined,
-      address: {
-        '@type': 'PostalAddress',
-        streetAddress: geo.address || undefined,
-        addressLocality: geo.city || undefined,
-        addressRegion: geo.region || undefined,
-        postalCode: geo.postalCode || undefined,
-        addressCountry: geo.country || undefined,
-      },
-      geo:
-        geo.lat && geo.lng
-          ? { '@type': 'GeoCoordinates', latitude: geo.lat, longitude: geo.lng }
-          : undefined,
-    })
+    upsertJsonLd('cms-geo-jsonld', buildJsonLd(snapshot, { pathname }))
 
     if (seo.jsonLd) {
       try {
@@ -111,7 +92,7 @@ export function SeoHead() {
         upsertJsonLd('cms-custom-jsonld', { note: seo.jsonLd })
       }
     }
-  }, [snapshot])
+  }, [snapshot, location.pathname])
 
   return null
 }
