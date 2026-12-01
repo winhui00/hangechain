@@ -7,3 +7,11 @@ dist
 *.pem
 *账号*.txt
 Hub*.txt
+!.env.example
+*.key
+frontend-dist/
+releases/
+_bak_*/
+.cursor/
+.agents/
+/MP_verify_*.txt
